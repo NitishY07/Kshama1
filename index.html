@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kshama’s Secret Wall ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at top, #1a001a, #000);
+  color: white;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+/* Glow */
+body::before {
+  content: "";
+  position: fixed;
+  width: 250px;
+  height: 250px;
+  background: pink;
+  filter: blur(120px);
+  top: 20%;
+  left: 30%;
+  opacity: 0.3;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 10px;
+  max-width: 400px;
+  margin: auto;
+}
+
+.card {
+  aspect-ratio: 1/1;
+  perspective: 800px;
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.card.flip .inner {
+  transform: rotateY(180deg);
+}
+
+.front, .back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backface-visibility: hidden;
+}
+
+.front {
+  background: #222;
+  font-size: 24px;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  filter: blur(10px);
+  transform: scale(1.1);
+  transition: 0.5s;
+}
+
+.card.flip .back img {
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.message {
+  font-size: 14px;
+  margin: 10px;
+}
+
+/* Hearts */
+.heart {
+  position: fixed;
+  font-size: 18px;
+  animation: floatUp 1s ease-out;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  to {
+    transform: translateY(-100px);
+    opacity: 0;
+  }
+}
+
+/* Final Screen */
+.finalScreen {
+  padding: 30px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Falling fix */
+.falling {
+  pointer-events: none;
+  position: fixed;
+}
+
+/* Buttons */
+button {
+  padding: 12px 22px;
+  margin: 10px;
+  border-radius: 25px;
+  border: none;
+  background: pink;
+  color: black;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* YES animation */
+.yesScreen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  flex-direction: column;
+}
+
+.glowName {
+  font-size: 28px;
+  font-weight: 700;
+  color: pink;
+  animation: glow 1.5s infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px pink; }
+  to { text-shadow: 0 0 25px hotpink, 0 0 40px pink; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Kshama’s Secret Wall 😏</h1>
+<div id="counter">0/12 unlocked</div>
+
+<div class="grid" id="grid"></div>
+<div class="message" id="msg"></div>
+
+<audio id="clickSound" src="click.mp3"></audio>
+<audio id="bgMusic" src="music.mp3" loop></audio>
+<audio id="successSound" src="success.mp3"></audio>
+
+<script>
+let images = [
+  "img1.jpeg","img2.jpeg","img3.jpeg",
+  "img4.jpeg","img5.jpeg","img6.jpeg",
+  "img7.jpeg","img8.jpeg","img9.jpeg",
+  "img10.jpeg","img11.jpeg","img12.jpeg"
+];
+
+let messages = [
+  "Okay this is where I noticed you 😄",
+  "Didn't think much… but yeah 😅",
+  "Then this happened 👀",
+  "After this… I started noticing more",
+  "You stayed in my head",
+  "This made me smile randomly",
+  "I think this is where it changed",
+  "Now I was sure something’s wrong 😏",
+  "You became my favorite distraction",
+  "Yeah… I’m in trouble now",
+  "I like you… honestly ❤️",
+  "And I want to take you out ☕"
+];
+
+let grid = document.getElementById("grid");
+let opened = 0;
+let musicStarted = false;
+
+/* Hearts */
+function createHeart(x, y) {
+  for (let i = 0; i < 8; i++) {
+    let h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "❤️";
+    h.style.left = x + (Math.random()*40-20) + "px";
+    h.style.top = y + (Math.random()*40-20) + "px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),1000);
+  }
+}
+
+/* FINAL SCREEN */
+function finalCelebration() {
+  document.body.innerHTML = `
+    <div class="finalScreen">
+      <h1>So yeah… ❤️</h1>
+      <p>I didn’t plan this… but you happened.</p>
+      <p>And I really want to take you out ☕</p>
+      <button onclick="yesClicked()">Yes 😊</button>
+      <button onclick="maybeClicked()">Maybe 😏</button>
+    </div>
+  `;
+  startRain();
+}
+
+/* RAIN */
+function startRain() {
+  setInterval(()=>{
+    let el = document.createElement("div");
+    el.className="falling";
+
+    if(Math.random()>0.5){
+      el.innerHTML="🌸";
+      el.style.fontSize="20px";
+    } else {
+      let img=document.createElement("img");
+      img.src=images[Math.floor(Math.random()*images.length)];
+      img.style.width="40px";
+      img.style.height="40px";
+      img.style.borderRadius="8px";
+      el.appendChild(img);
+    }
+
+    el.style.left=Math.random()*window.innerWidth+"px";
+    el.style.top="-50px";
+
+    document.body.appendChild(el);
+
+    let fall=setInterval(()=>{
+      el.style.top=(el.offsetTop+5)+"px";
+      if(el.offsetTop>window.innerHeight){
+        clearInterval(fall);
+        el.remove();
+      }
+    },20);
+  },300);
+}
+
+/* YES CLICK → MAGIC */
+function yesClicked() {
+  document.getElementById("successSound").play();
+
+  document.body.innerHTML = `
+    <div class="yesScreen">
+      <div class="glowName">Kshama ❤️</div>
+      <p>You just made my day 😄</p>
+      <p>I'll make it worth it… promise ☕</p>
+    </div>
+  `;
+
+  setInterval(()=>{
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*window.innerWidth+"px";
+    h.style.top=window.innerHeight+"px";
+    document.body.appendChild(h);
+
+    let rise=setInterval(()=>{
+      h.style.top=(h.offsetTop-5)+"px";
+      if(h.offsetTop<0){
+        clearInterval(rise);
+        h.remove();
+      }
+    },20);
+  },200);
+}
+
+/* MAYBE */
+function maybeClicked() {
+  alert("I’ll try again 😏");
+}
+
+/* CARDS */
+images.forEach((img,i)=>{
+  let card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+  <div class="inner">
+    <div class="front">?</div>
+    <div class="back"><img src="${img}"></div>
+  </div>`;
+
+  card.onclick=(e)=>{
+    if(!musicStarted){
+      document.getElementById("bgMusic").play();
+      musicStarted=true;
+    }
+
+    if(!card.classList.contains("flip")){
+      card.classList.add("flip");
+      document.getElementById("msg").innerText=messages[i];
+      opened++;
+      document.getElementById("counter").innerText=opened+"/12 unlocked";
+      document.getElementById("clickSound").play();
+      createHeart(e.clientX,e.clientY);
+
+      if(opened===images.length){
+        setTimeout(finalCelebration,1200);
+      }
+    }
+  };
+
+  grid.appendChild(card);
+});
+</script>
+
+</body>
+</html>
